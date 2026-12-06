@@ -24,7 +24,9 @@
        traits:[{n:"Name", p:"What it does."}],
        spells:{ability:"Intelligence", dc:13, atk:"+5", list:[{lvl:"Cantrips", s:["Fire Bolt"]},{lvl:"1st", s:["Shield"]}]},
        lessons:[{from:"Aoife", n:"Smite", p:"What it does."}, {sealed:true}],   // sealed = not learned yet (no name, so it can't be peeked at)
-       gear:["Spellbook"]
+       gear:["Spellbook"],
+       battle:"In battle · on her turn",       // optional: a different heading for the "In battle" box
+       hints:{action:"Pick one on her turn"}   // optional: a different hint under Action / Bonus Action / Reaction
      }
      Modifiers, saves, skills, initiative and passive Perception are worked out from the scores.
    ===================================================================== */
@@ -531,7 +533,7 @@ const DATA = {
     },
     {
       id: "scarlet",
-      d: "A living doll who once swapped souls with Aoife. Now an ally, she lives inside Alir's bag of holding.",
+      d: "A living doll who once swapped souls with Aoife. Now an ally, she rides in Alir's bag of holding with her head sticking out.",
       name: "Scarlet",
       epi: "The living doll",
       side: "ally",
@@ -539,6 +541,62 @@ const DATA = {
       where: "Alir's bag of holding",
       met: "13",
       img: null,
+      sheet: {
+        sp: "Living doll (Construct)",
+        pb: 3,
+        size: "Tiny",
+        speed: "0 ft. (broken)",
+        ac: "12",
+        hp: 14,
+        abil: { str: 3, dex: 14, con: 8, int: 13, wis: 12, cha: 17 },
+        saves: ["wis", "cha"],
+        skills: ["Deception", "Insight", "Stealth"],
+        senses: "Darkvision 60 ft.",
+        battle: "In battle · when Alir calls her",
+        hints: { action: "Alir's bonus action calls one" },
+        actions: [
+          {
+            t: "action",
+            ic: "fire",
+            n: "Soul Spark",
+            hit: "+6",
+            dmg: "1d8 necrotic",
+            range: "60 ft.",
+            p: "A flicker of stolen soul-light, spat from the bag.",
+          },
+          {
+            t: "action",
+            ic: "smite",
+            n: "Soul Siphon",
+            dmg: "2d6 necrotic",
+            range: "30 ft. · DC 14 Cha save",
+            uses: "1 / short rest",
+            p: "On a failed save, the target takes the damage and Scarlet pulls out one of its abilities (a trait, an action, a resistance, a sense or a speed; the DM picks). The target loses it, and one ally within 30 ft. of her gains it for 1 minute. On a success, half damage and nothing is taken.",
+          },
+          {
+            t: "action",
+            ic: "hand",
+            n: "Puppet Strings",
+            range: "30 ft. · DC 14 Wis save",
+            uses: "1 / short rest",
+            p: "One person who fails the save is hers for its next two turns: Scarlet decides how it moves and what it does. If it takes damage, it saves again and breaks free on a success. While she holds the strings, her doll body hangs limp and Alir can't call on her.",
+          },
+        ],
+        traits: [
+          {
+            n: "At Alir's call",
+            p: "Scarlet doesn't take turns of her own. Alir uses his bonus action to call out to her, and she does one thing from the list.",
+          },
+          {
+            n: "Broken doll",
+            p: "Her legs don't work. She rides in Alir's bag of holding with her head sticking out, and goes wherever he goes.",
+          },
+          {
+            n: "Living doll",
+            p: "Part clockwork, part flesh. She doesn't eat, sleep or breathe, and poison can't touch her.",
+          },
+        ],
+      },
       facts: [
         "Swapped souls with Aoife at the orphanage (Session 13).",
         "Brought to Blinsky's for repairs.",

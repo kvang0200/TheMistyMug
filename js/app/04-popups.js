@@ -280,11 +280,11 @@ function npcSheet(n, t0 = 1.75) {
   };
   const acts = S.actions || [];
   const battle = acts.length
-    ? `<div class="cs-battle cs-in" style="--d:2"><h4>In battle · on her turn</h4>${Object.keys(ACT)
+    ? `<div class="cs-battle cs-in" style="--d:2"><h4>${esc(S.battle || "In battle · on her turn")}</h4>${Object.keys(ACT)
         .filter((t) => acts.some((a) => a.t === t))
         .map(
           (t) =>
-            `<div class="cs-acts t-${t}"><div class="cs-acthead"><span class="tag">${ACT[t][0]}</span><span class="hint">${ACT[t][1]}</span></div><div class="cs-actrow">${acts
+            `<div class="cs-acts t-${t}"><div class="cs-acthead"><span class="tag">${ACT[t][0]}</span><span class="hint">${esc((S.hints || {})[t] || ACT[t][1])}</span></div><div class="cs-actrow">${acts
               .filter((a) => a.t === t)
               .map((a, i) => {
                 const r = !!(a.hit || a.dmg),
