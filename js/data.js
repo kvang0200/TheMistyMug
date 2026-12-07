@@ -410,7 +410,7 @@ const DATA = {
 
     {
       id: "rictavio",
-      d: "A flamboyant traveling showman staying at the Blue Water Inn. The party suspects he is not who he claims to be.",
+      d: "A flamboyant traveling showman staying at the Blue Water Inn.",
       name: "Rictavio",
       epi: "A traveling showman",
       side: "unsure",
@@ -420,7 +420,6 @@ const DATA = {
       img: null,
       facts: [
         "Met at the Blue Water Inn (Session 11).",
-        "The party is trying to learn who he really is.",
       ],
     },
     {
