@@ -1086,12 +1086,6 @@ const DATA = {
       p: "Find a way to bring Stella's soul back to her body.",
     },
     {
-      n: "Who Is Rictavio?",
-      t: "Vallaki",
-      st: "ongoing",
-      p: "Uncover the showman's true identity.",
-    },
-    {
       n: "Issues with the Vineyard",
       t: "Side",
       st: "done",
