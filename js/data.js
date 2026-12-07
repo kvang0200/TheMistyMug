@@ -410,7 +410,7 @@ const DATA = {
 
     {
       id: "rictavio",
-      d: "A flamboyant traveling showman staying at the Blue Water Inn. The party suspects he is not who he claims to be.",
+      d: "A flamboyant traveling showman staying at the Blue Water Inn.",
       name: "Rictavio",
       epi: "A traveling showman",
       side: "unsure",
@@ -420,7 +420,6 @@ const DATA = {
       img: null,
       facts: [
         "Met at the Blue Water Inn (Session 11).",
-        "The party is trying to learn who he really is.",
       ],
     },
     {
@@ -1084,12 +1083,6 @@ const DATA = {
       t: "Vallaki",
       st: "ongoing",
       p: "Find a way to bring Stella's soul back to her body.",
-    },
-    {
-      n: "Who Is Rictavio?",
-      t: "Vallaki",
-      st: "ongoing",
-      p: "Uncover the showman's true identity.",
     },
     {
       n: "Issues with the Vineyard",
