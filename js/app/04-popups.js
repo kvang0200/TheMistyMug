@@ -185,6 +185,8 @@ const CSI = (() => {
     d20: g(
       '<path d="M12 2.5 20.5 7.5v9L12 21.5 3.5 16.5v-9z"/><path d="M12 2.5 7.5 9.5h9zM7.5 9.5 3.5 16.5M16.5 9.5l4 7M7.5 9.5 12 21.5l4.5-12M3.5 7.5l4 2M20.5 7.5l-4 2"/>'
     ),
+    fang: g('<path d="M3.5 6.5h17M5 6.5l2 6 2-6M10 6.5l2 8.5 2-8.5M15 6.5l2 6 2-6M4.5 17.5h15M8 17.5l1.5-3 1.5 3M13 17.5l1.5-3 1.5 3"/>'),
+    claw: g('<path d="M5 20C7 14 9.5 8 14.5 3.5M9.5 21c1.6-5 4-10.5 8.5-14.5M14 21.5c1.2-3.6 3-7.2 6-10"/>'),
     shieldup: g(
       '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>'
     ),
@@ -369,6 +371,7 @@ function openPc(id) {
     epi: "",
     stamp: { text: "THE PARTY", tone: "ink" },
     body: `${p.d ? `<p class="lede snap" style="animation-delay:1.4s">${esc(p.d)}</p>` : ""}<dl class="dl snap" style="animation-delay:1.45s">${row("Armor Class", p.ac + (p.acx ? ` (${p.acx})` : ""))}${row("Hit Points", p.hp)}${row("Passive Perception", p.pp)}${row("Passive Insight", p.pi)}${row("Save DC", p.dc)}${row("Languages", (p.langs || []).join(", "))}</dl>
+      ${p.sheet ? `<div class="snap" style="animation-delay:1.5s"><button type="button" class="btn dark cs-open" data-sheet="${esc(p.id)}"><span>${esc(p.sheet.btn || "Character sheet")}</span>${ICON.arrow}</button></div>` : ""}
       ${p.notes && p.notes.length ? `<h3 class="snap" style="animation-delay:1.6s">NOTES</h3>${factList(p.notes)}` : ""}
       ${v ? `<h3 class="snap" style="animation-delay:2.1s">PERSONAL FORTUNE</h3><div class="snap" style="animation-delay:2.2s">${sealBox("f-" + slug(p.n), p.n, fortuneText(v))}</div>` : ""}`,
   });
@@ -403,14 +406,15 @@ function openPlace(name) {
       ${visited ? `<div class="chips-row snap" style="animation-delay:2.1s"><span class="label" style="color:var(--ink-muted);margin-right:calc(6 * var(--u))">First visited</span><button type="button" class="chip" data-session="${esc(p.s)}">Session ${esc(p.s)}</button></div>` : ""}`,
   });
 }
-/* ---------- the character sheet pop-up: stacks over the NPC pop-up with a Persona-style slam ---------- */
+/* ---------- the character sheet pop-up: stacks over the NPC or player pop-up with a Persona-style slam.
+   A player's `sheet` (e.g. Barlow's werewolf form) can set `btn` (button text) and `kick` (label). ---------- */
 const csModal = $("#csModal");
 let csFrom = null,
   csTimer = null,
   csNpc = null;
 const csOn = () => csModal.classList.contains("on");
 function openCS(id) {
-  const n = npcById[id];
+  const n = npcById[id] || pcById[id];
   if (!n || !n.sheet) return;
   clearTimeout(csTimer);
   csFrom = document.activeElement;
@@ -419,7 +423,7 @@ function openCS(id) {
   <div class="cs-card" role="dialog" aria-modal="true" aria-labelledby="csName">
     <div class="cs-ink" aria-hidden="true"></div><div class="cs-red" aria-hidden="true"></div><div class="cs-paper parch" aria-hidden="true"></div>
     <div class="cs-head">
-      <span class="label cs-kick">Character sheet · ${esc(standing(n).label)}</span>
+      <span class="label cs-kick">Character sheet · ${esc(n.sheet.kick || standing(n).label)}</span>
       <h2 id="csName" aria-label="${esc(n.name)}">${nameLines(n.name)}</h2>
       <button type="button" class="close" data-csclose aria-label="Close the character sheet">${ICON.close}</button>
     </div>
