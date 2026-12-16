@@ -1,5 +1,8 @@
 /* Pop-ups for NPCs, players and places: the file itself, plus the entrance and exit effects.
-   Files in css/ load in number order; a later file wins when two rules tie. */
+   Files in css/ load in number order; a later file wins when two rules tie.
+   Each selector is styled in one place in this file: to change something, edit its existing
+   rule instead of adding a new one lower down (npm test checks this). Phone, touch-screen and
+   reduced-motion versions go in their @media blocks. */
 
 @keyframes slashPass {
   0% {
@@ -164,7 +167,7 @@
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
-  padding: calc(40 * var(--u)) calc(48 * var(--u)) calc(34 * var(--u));
+  padding: calc(40 * var(--u)) calc(48 * var(--u));
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -288,12 +291,6 @@
   padding-top: calc(14 * var(--u));
   border-top: calc(1 * var(--u)) solid var(--ink-rule);
 }
-.sheet .stamp {
-  right: calc(96 * var(--u));
-  top: calc(112 * var(--u));
-  font-size: calc(20 * var(--u));
-  letter-spacing: 0.22em;
-}
 
 @media (max-width: 760px) {
   .sheet {
@@ -309,7 +306,7 @@
     min-height: 0;
   }
   .sheet .body {
-    padding: calc(24 * var(--u)) calc(22 * var(--u)) calc(26 * var(--u));
+    padding: calc(24 * var(--u)) calc(22 * var(--u)) calc(40 * var(--u));
     overflow: visible;
   }
   .sheet .close {
@@ -317,13 +314,6 @@
     bottom: auto;
     right: calc(14 * var(--u));
     top: calc(10 * var(--u));
-  }
-  .sheet .stamp {
-    right: calc(22 * var(--u));
-    top: auto;
-    position: relative;
-    align-self: flex-end;
-    margin-top: calc(-10 * var(--u));
   }
   .sheet .kicker {
     padding-right: calc(56 * var(--u));
@@ -372,6 +362,10 @@
     -webkit-overflow-scrolling: touch;
     padding-top: calc(16 * var(--u));
     padding-bottom: calc(40 * var(--u));
+    /* pop-ups on phones: the red slash that wipes across when a file opens was
+     left parked just off the right edge, and the pop-up could be dragged
+     sideways to reveal it as a bright red band */
+    overflow-x: hidden;
   }
   .modal .sheet {
     max-height: none;
@@ -381,9 +375,6 @@
   }
   .modal .sheet > .parch {
     transform: rotate(-0.3deg);
-  }
-  .sheet .stamp {
-    margin-top: calc(30 * var(--u));
   }
 }
 
@@ -397,9 +388,8 @@
   align-self: flex-end;
   flex: none;
   margin: calc(26 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)) 0;
-}
-.sheet .body {
-  padding-bottom: calc(40 * var(--u));
+  font-size: calc(20 * var(--u));
+  letter-spacing: 0.22em;
 }
 @keyframes sheetUp {
   from {
@@ -424,12 +414,6 @@
 }
 
 @media (max-width: 760px) {
-  /* pop-ups on phones: the red slash that wipes across when a file opens was
-     left parked just off the right edge, and the pop-up could be dragged
-     sideways to reveal it as a bright red band */
-  .modal {
-    overflow-x: hidden;
-  }
   /* the overlay scrolls on phones; pin the entrance effects to the screen so
      scrolling mid-entrance doesn't drag them up and leave a sliced-off strip */
   #modal .fx,
@@ -443,6 +427,7 @@
   transition:
     transform 0.55s cubic-bezier(0.2, 1.3, 0.4, 1),
     filter 0.4s ease;
+  isolation: isolate;
 }
 .modal.behind .sheet {
   transform: translateX(-14%) scale(0.88) rotate(-4deg);
@@ -474,9 +459,6 @@
 .modal .fx > * {
   position: absolute;
   display: block;
-}
-.modal .sheet {
-  isolation: isolate;
 }
 .modal .sheet::before {
   content: "";

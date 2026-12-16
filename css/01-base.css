@@ -1,6 +1,9 @@
 /* Theme colors, fonts and design pixels, motion keyframes, and the shared pieces every page uses:
    cards, labels, stamps, chips, wax seals, flip cards, scroll motion, film grain.
-   Files in css/ load in number order; a later file wins when two rules tie. */
+   Files in css/ load in number order; a later file wins when two rules tie.
+   Each selector is styled in one place in this file: to change something, edit its existing
+   rule instead of adding a new one lower down (npm test checks this). Phone, touch-screen and
+   reduced-motion versions go in their @media blocks. */
 
 /* THE BAROVIAN ARCHIVE — "Hunter and Hunted"
    Editorial noir look, Persona-style motion, a hunters' dossier theme.
@@ -264,6 +267,9 @@ em {
 }
 .stamp-view {
   transform: rotate(-12deg);
+  --s2: clamp(0, (var(--sxe, 1) - 0.55) * 2.4, 1);
+  opacity: var(--s2);
+  scale: calc(2.4 - 1.4 * var(--s2));
 }
 /* ambient layers */
 .grain {
@@ -297,6 +303,8 @@ em {
       color-mix(in srgb, var(--s) 5%, transparent),
       transparent 70%
     );
+  /* mist drifts at its own depth */
+  translate: 0 calc((var(--sxp, 0.5) - 0.5) * calc(360 * var(--u)));
 }
 .mist.red {
   animation-duration: 44s;
@@ -337,6 +345,9 @@ em {
   padding-bottom: calc(22 * var(--u));
   border-bottom: calc(1 * var(--u)) solid var(--rule);
   margin-bottom: clamp(calc(36 * var(--u)), 5vw, calc(56 * var(--u)));
+  /* section titles rise gently into place and their rule draws across */
+  position: relative;
+  border-bottom-color: transparent !important;
 }
 .light .head {
   border-bottom-color: var(--ink-rule);
@@ -590,6 +601,8 @@ em {
 }
 .card > .parch {
   flex: 1 1 auto;
+  transform: rotate(var(--tilt, 0deg));
+  padding: calc(22 * var(--u)) calc(22 * var(--u)) calc(24 * var(--u));
 }
 .card > .shade {
   position: absolute;
@@ -599,10 +612,6 @@ em {
 }
 .light .card > .shade {
   box-shadow: 0 calc(18 * var(--u)) calc(30 * var(--u)) rgba(0, 0, 0, 0.28);
-}
-.card > .parch {
-  transform: rotate(var(--tilt, 0deg));
-  padding: calc(22 * var(--u)) calc(22 * var(--u)) calc(24 * var(--u));
 }
 .card .name {
   position: relative;
@@ -1113,11 +1122,6 @@ button.card {
 .grid > .in:nth-child(4n + 4) {
   --rise: calc(170 * var(--u));
 }
-/* section titles rise gently into place and their rule draws across */
-.head {
-  position: relative;
-  border-bottom-color: transparent !important;
-}
 .head::after {
   content: "";
   position: absolute;
@@ -1142,15 +1146,6 @@ button.card {
   opacity: 1;
   translate: none;
   scale: none;
-}
-/* mist drifts at its own depth */
-.mist {
-  translate: 0 calc((var(--sxp, 0.5) - 0.5) * calc(360 * var(--u)));
-}
-.stamp-view {
-  --s2: clamp(0, (var(--sxe, 1) - 0.55) * 2.4, 1);
-  opacity: var(--s2);
-  scale: calc(2.4 - 1.4 * var(--s2));
 }
 
 @media (max-width: 760px) {
@@ -1260,6 +1255,7 @@ button.card {
   .head {
     gap: calc(22 * var(--u));
     padding-bottom: calc(26 * var(--u));
+    margin-bottom: calc(28 * var(--u));
   }
   .head .kick {
     margin-bottom: calc(6 * var(--u));
@@ -1356,9 +1352,6 @@ button.card {
 @media (max-width: 760px) {
   .section {
     padding: calc(56 * var(--u)) 0 calc(64 * var(--u));
-  }
-  .head {
-    margin-bottom: calc(28 * var(--u));
   }
   .head h2,
   .h2 {

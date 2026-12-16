@@ -1,6 +1,9 @@
 /* Quests: the Tarokka reading, the quest board and its loose ends.
    (The wax-sealed fortune boxes styled here live in the player pop-ups.)
-   Files in css/ load in number order; a later file wins when two rules tie. */
+   Files in css/ load in number order; a later file wins when two rules tie.
+   Each selector is styled in one place in this file: to change something, edit its existing
+   rule instead of adding a new one lower down (npm test checks this). Phone, touch-screen and
+   reduced-motion versions go in their @media blocks. */
 
 .tarot .face.front {
   background: var(--p);
@@ -26,6 +29,7 @@
   justify-content: space-between;
   gap: calc(16 * var(--u));
   min-height: calc(340 * var(--u));
+  padding-bottom: calc(64 * var(--u));
 }
 .tarot .back .t {
   font-family: var(--serif);
@@ -42,9 +46,6 @@
   right: calc(14 * var(--u));
   bottom: calc(18 * var(--u));
   font-size: calc(13 * var(--u));
-}
-.tarot .back {
-  padding-bottom: calc(64 * var(--u));
 }
 /* ---- personal fortunes under wax ---- */
 .sealbox {
@@ -222,7 +223,6 @@
     border-color: color-mix(in srgb, var(--p) 40%, transparent);
   }
 }
-
 
 #tarokka,
 #list,
@@ -449,6 +449,10 @@
   width: 100%;
   cursor: pointer;
   margin-top: calc(16 * var(--u));
+  /* Every notice shows its name with a +; tapping or clicking folds the rest of the
+   paper down from under the title, and the + turns to an x. */
+  position: relative;
+  padding-right: calc(36 * var(--u));
 }
 .notice .qn:focus-visible {
   outline: calc(2 * var(--u)) solid var(--a);
@@ -464,11 +468,12 @@
   transition: background-size 0.3s cubic-bezier(0.2, 1.6, 0.4, 1);
 }
 .notice .qd {
-  margin: calc(12 * var(--u)) 0 0;
   font-family: var(--serif);
   font-size: calc(16 * var(--u));
   line-height: 1.5;
   color: color-mix(in srgb, var(--p) 82%, transparent);
+  margin: 0;
+  padding-top: calc(14 * var(--u));
 }
 .np-foot {
   margin-top: auto;
@@ -581,13 +586,6 @@
   font-size: calc(17 * var(--u));
   line-height: 1.45;
 }
-
-/* Every notice shows its name with a +; tapping or clicking folds the rest of the
-   paper down from under the title, and the + turns to an x. */
-.notice .qn {
-  position: relative;
-  padding-right: calc(36 * var(--u));
-}
 .notice .qn::after {
   content: "+";
   position: absolute;
@@ -645,10 +643,6 @@
 }
 .notice.open .qd-in::after {
   opacity: 0;
-}
-.notice .qd {
-  margin: 0;
-  padding-top: calc(14 * var(--u));
 }
 
 @media (max-width: 760px) {

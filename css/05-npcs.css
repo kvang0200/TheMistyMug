@@ -1,5 +1,8 @@
 /* NPCs: the card wall, group headings and the filter bar.
-   Files in css/ load in number order; a later file wins when two rules tie. */
+   Files in css/ load in number order; a later file wins when two rules tie.
+   Each selector is styled in one place in this file: to change something, edit its existing
+   rule instead of adding a new one lower down (npm test checks this). Phone, touch-screen and
+   reduced-motion versions go in their @media blocks. */
 
 .filters {
   display: flex;
@@ -78,13 +81,16 @@
     backdrop-filter: none;
   }
   .stickybar {
-    flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     margin-top: calc(-20 * var(--u));
+    /* filter row: wrap onto two lines instead of hiding Foes and Fallen off the edge */
+    flex-wrap: wrap;
+    overflow: visible;
+    margin-bottom: calc(40 * var(--u));
   }
   .stickybar .filters {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
   .stickybar::-webkit-scrollbar {
     display: none;
@@ -159,7 +165,7 @@
   /* NPCs: a compact two-column wall of faces and stamps; tap a card for the full file */
   .npc-grid {
     grid-template-columns: 1fr 1fr;
-    gap: calc(18 * var(--u)) calc(14 * var(--u));
+    gap: calc(30 * var(--u)) calc(20 * var(--u));
   }
   .card.npc > .parch {
     padding: calc(14 * var(--u)) calc(12 * var(--u)) calc(50 * var(--u));
@@ -184,6 +190,8 @@
   }
   .npc-epi {
     font-size: calc(13 * var(--u));
+    /* NPCs: the stamp says enough */
+    display: none;
   }
   .card.npc .stamp {
     font-size: calc(11 * var(--u));
@@ -199,34 +207,13 @@
     font-size: calc(26 * var(--u));
     margin-top: calc(44 * var(--u));
   }
-  /* filter row: wrap onto two lines instead of hiding Foes and Fallen off the edge */
-  .stickybar {
-    flex-wrap: wrap;
-    overflow: visible;
-  }
-  .stickybar .filters {
-    flex-wrap: wrap;
-  }
   .stickybar .filters button {
     padding: calc(9 * var(--u)) calc(12 * var(--u));
-  }
-  .npc-grid {
-    gap: calc(30 * var(--u)) calc(20 * var(--u));
-  }
-  .stickybar {
-    margin-bottom: calc(40 * var(--u));
   }
 }
 
 @media (hover: none) {
   .filters button:hover {
     transform: none;
-  }
-}
-
-@media (max-width: 760px) {
-  /* NPCs: the stamp says enough */
-  .npc-epi {
-    display: none;
   }
 }

@@ -1,5 +1,8 @@
 /* Locations: the interactive map (pins, trail, fog, controls) and the list view.
-   Files in css/ load in number order; a later file wins when two rules tie. */
+   Files in css/ load in number order; a later file wins when two rules tie.
+   Each selector is styled in one place in this file: to change something, edit its existing
+   rule instead of adding a new one lower down (npm test checks this). Phone, touch-screen and
+   reduced-motion versions go in their @media blocks. */
 
 /* LOCATIONS: the interactive map, restyled */
 .mv {
@@ -34,6 +37,8 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* map: fog in the site's own cold grey instead of lavender; "You are here" hangs to the right of Vallaki, not beside the lake */
+  filter: saturate(0) sepia(0.22) brightness(0.92);
 }
 .fog {
   background: url(../img/fog.webp) 0 0/100% 100% no-repeat;
@@ -236,7 +241,6 @@
   position: absolute;
   left: 0;
   top: 0;
-  transform: scale(var(--inv, 1)) translate(-50%, calc(-78 * var(--u)));
   transform-origin: 0 0;
   white-space: nowrap;
   padding: calc(4 * var(--u)) calc(10 * var(--u));
@@ -247,6 +251,7 @@
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
+  transform: scale(var(--inv, 1)) translate(calc(36 * var(--u)), -50%);
 }
 .map-ctrl {
   position: absolute;
@@ -353,14 +358,6 @@
   z-index: 2;
   background: var(--p);
   box-shadow: 0 calc(-30 * var(--u)) calc(70 * var(--u)) rgba(0, 0, 0, 0.6);
-}
-/* map: fog in the site's own cold grey instead of lavender; "You are here" hangs to the right of Vallaki, not beside the lake */
-.fog,
-.fog-drift {
-  filter: saturate(0) sepia(0.22) brightness(0.92);
-}
-.here b {
-  transform: scale(var(--inv, 1)) translate(calc(36 * var(--u)), -50%);
 }
 .here b::after {
   content: "";

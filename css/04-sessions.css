@@ -1,5 +1,8 @@
 /* Sessions: the chronicle bands, redactions and the sticky list heading.
-   Files in css/ load in number order; a later file wins when two rules tie. */
+   Files in css/ load in number order; a later file wins when two rules tie.
+   Each selector is styled in one place in this file: to change something, edit its existing
+   rule instead of adding a new one lower down (npm test checks this). Phone, touch-screen and
+   reduced-motion versions go in their @media blocks. */
 
 .sess .face {
   min-height: calc(330 * var(--u));
