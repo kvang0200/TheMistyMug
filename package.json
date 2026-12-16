@@ -2,9 +2,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/smoke.mjs"
+    "test": "node tests/css-check.mjs && node tests/smoke.mjs",
+    "css-check": "node tests/css-check.mjs",
+    "compare": "node tests/visual-compare.mjs"
   },
   "devDependencies": {
-    "playwright": "^1.49.0"
+    "pixelmatch": "^7.1.0",
+    "playwright": "^1.49.0",
+    "pngjs": "^7.0.0"
   }
 }

@@ -1,5 +1,8 @@
 /* The intro, the header (brand, tabs, search, sound) and the page transitions.
-   Files in css/ load in number order; a later file wins when two rules tie. */
+   Files in css/ load in number order; a later file wins when two rules tie.
+   Each selector is styled in one place in this file: to change something, edit its existing
+   rule instead of adding a new one lower down (npm test checks this). Phone, touch-screen and
+   reduced-motion versions go in their @media blocks. */
 
 /* intro: the archive is unsealed (first visit of each browser session) */
 .intro {

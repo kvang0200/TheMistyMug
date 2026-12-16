@@ -32,3 +32,52 @@ jobs:
           name: screenshots
           path: test-results/
           retention-days: 14
+
+  # Shows exactly which screens a style change affects: renders the site before and after the
+  # change at four screen sizes and compares them pixel by pixel. It never fails the build (a
+  # style change is meant to change screens); read the list in the run's summary and check
+  # only the screens you meant to change are on it. Before / after / diff pictures of each
+  # changed screen are under "Artifacts" as visual-comparison.
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Find the version before this change
+        id: base
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          BASE="$PUSH_BEFORE"
+          [ "$EVENT" = "pull_request" ] && BASE="$PR_BASE"
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then BASE=$(git rev-parse HEAD~1); fi
+          if git diff --quiet "$BASE" HEAD -- css index.html js/app; then
+            echo "No style or layout files changed; nothing to compare."
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git worktree add ../before "$BASE"
+          # same campaign content in both copies, so only styling differences show up
+          cp js/data.js ../before/js/data.js
+      - uses: actions/setup-node@v4
+        if: steps.base.outputs.skip != '1'
+        with:
+          node-version: 22
+      - if: steps.base.outputs.skip != '1'
+        run: npm install --no-audit --no-fund
+      - if: steps.base.outputs.skip != '1'
+        run: npx playwright install --with-deps chromium
+      - if: steps.base.outputs.skip != '1'
+        run: |
+          node tests/visual-compare.mjs ../before
+          cat test-results/visual/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: steps.base.outputs.skip != '1'
+        with:
+          name: visual-comparison
+          path: test-results/visual/
+          retention-days: 14

@@ -1,5 +1,8 @@
 /* NPC character sheets (D&D 2024 layout) and the 3D dice tray.
-   Files in css/ load in number order; a later file wins when two rules tie. */
+   Files in css/ load in number order; a later file wins when two rules tie.
+   Each selector is styled in one place in this file: to change something, edit its existing
+   rule instead of adding a new one lower down (npm test checks this). Phone, touch-screen and
+   reduced-motion versions go in their @media blocks. */
 
 /* NPC CHARACTER SHEET (inside the NPC pop-up; laid out like the D&D 2024 sheet) */
 .cs-card h4 {
@@ -33,6 +36,8 @@
   padding: calc(8 * var(--u)) calc(4 * var(--u));
   border: calc(1.5 * var(--u)) solid var(--p);
   text-align: center;
+  animation: csPop 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation-delay: calc(0.62s + var(--i, 0) * 0.05s);
 }
 .cs-box .v {
   font-family: var(--serif);
@@ -67,14 +72,20 @@
   padding: calc(10 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
   border: calc(1 * var(--u)) solid var(--ink-rule);
   background: color-mix(in srgb, var(--p) 4%, transparent);
+  animation: snap 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation-delay: calc(0.82s + var(--i, 0) * 0.06s);
 }
 .cs-ab .nm {
-  display: block;
   font-family: var(--mono);
   font-size: calc(10.5 * var(--u));
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(32 * var(--u));
+  padding-left: calc(42 * var(--u));
 }
 .cs-ab .md {
   display: inline-block;
@@ -105,6 +116,7 @@
   gap: calc(3 * var(--u));
   font-size: calc(12.5 * var(--u));
   line-height: 1.35;
+  margin-top: calc(12 * var(--u));
 }
 .cs-ab li {
   display: flex;
@@ -395,14 +407,6 @@
   animation: snap 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   animation-delay: calc(0.6s + var(--d, 0) * 0.07s);
 }
-.cs-box {
-  animation: csPop 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both;
-  animation-delay: calc(0.62s + var(--i, 0) * 0.05s);
-}
-.cs-ab {
-  animation: snap 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
-  animation-delay: calc(0.82s + var(--i, 0) * 0.06s);
-}
 .cs-open {
   margin-top: calc(16 * var(--u));
 }
@@ -557,13 +561,6 @@
 }
 .cs-ab.hi .ab-ic {
   background: var(--a);
-}
-.cs-ab .nm {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: calc(32 * var(--u));
-  padding-left: calc(42 * var(--u));
 }
 .cs-ab .nm small {
   font-family: var(--serif);
@@ -999,6 +996,7 @@ button.cs-act:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
+  isolation: isolate;
 }
 .dt-throw {
   position: relative;
@@ -1066,6 +1064,8 @@ button.cs-act:focus-visible {
 .dt-stage.dmg-only {
   height: auto;
   padding: calc(22 * var(--u)) 0 calc(6 * var(--u));
+  position: relative;
+  min-height: calc(150 * var(--u));
 }
 .dt-spin {
   display: flex;
@@ -1335,10 +1335,6 @@ button.cs-act:focus-visible {
   letter-spacing: 0.04em;
   color: color-mix(in srgb, var(--s) 45%, transparent);
 }
-.dt-stage.dmg-only {
-  position: relative;
-  min-height: calc(150 * var(--u));
-}
 .dt-stage.gather .dt-spin .tok {
   transition:
     transform 0.32s cubic-bezier(0.6, 0, 0.9, 0.5),
@@ -1439,8 +1435,6 @@ button.cs-act:focus-visible {
   width: 0;
   height: 0;
   pointer-events: none;
-}
-.dt-sparks {
   z-index: 3;
 }
 .dt-sparks i {
@@ -1518,10 +1512,6 @@ button.cs-act:focus-visible {
     animation: none;
   }
 }
-
-.dt-stage {
-  isolation: isolate;
-}
 /* ---------- saving throws: their own labelled button, set apart from the skills ---------- */
 .cs-save {
   display: flex;
@@ -1597,9 +1587,6 @@ button.cs-save:focus-visible .si,
 button.cs-save:hover .st i,
 button.cs-save:focus-visible .st i {
   color: var(--s);
-}
-.cs-ab ul {
-  margin-top: calc(12 * var(--u));
 }
 
 /* keyframes for the sheet's shards and the dice tray */

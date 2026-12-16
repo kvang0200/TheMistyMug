@@ -63,6 +63,12 @@ No build step. Edit a file, commit, and Pages republishes in a minute or two.
 | `08-popups.css` | NPC, player and place pop-ups, with their entrance and exit effects |
 | `09-character-sheet.css` | NPC character sheets and the dice tray |
 
+**One rule per selector per file.** To change how something looks, find its existing rule and edit
+it there; don't add a second rule with the same selector lower down (it would silently override the
+first). `npm test` fails if a file styles the same selector twice in the same place, and names the
+line where the original lives. The same selector inside a phone, touch-screen or reduced-motion
+`@media` block is fine.
+
 Each file keeps its own phone rules next to the rules they change. **Phones are 760px and
 narrower** everywhere (`@media (max-width: 760px)`; desktop-only rules use `min-width: 761px`).
 
@@ -85,6 +91,16 @@ fails on script errors, missing files, pages wider than a phone, or pieces that 
 It runs automatically on every pull request and push to `main` (the "Smoke test" check on
 GitHub; screenshots are attached to each run). To run it yourself: `npm install`,
 `npx playwright install chromium`, then `npm test`.
+
+### Visual comparison
+
+Whenever `css/`, `index.html` or `js/app/` changes, GitHub also renders the site **before and
+after** the change at phone, tablet, desktop and big-screen size, walks both through the same
+screens with animations frozen, and compares them pixel by pixel (`tests/visual-compare.mjs`).
+The run's summary lists every screen that changed; before / after / diff pictures (changed pixels
+in red) are attached as "visual-comparison". It never fails the build: check that only the
+screens you meant to change are on the list. To run it yourself against another copy of the
+site: `npm run compare -- ../other-copy`.
 
 Code is formatted with Prettier (`.prettierrc.json`). The `js/app/` files are plain scripts, not
 modules: they share one scope, so a file can use anything defined in a file before it.
