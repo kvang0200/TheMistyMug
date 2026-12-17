@@ -159,12 +159,8 @@ function gotoSession(n) {
     go("sessions");
     return;
   }
-  go("sessions", () => {
-    const c = $(`#v-sessions [data-seal="s${CSS.escape(String(n))}"]`);
-    if (!c) return;
-    c.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
-    setTimeout(() => crackSeal(c), reduced ? 0 : 550);
-  });
+  /* older sessions live in the chronicle book: open it at that chapter */
+  go("sessions", () => Book.openAt(n));
 }
 document.addEventListener("click", (e) => {
   const t = e.target;
