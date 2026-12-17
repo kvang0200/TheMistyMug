@@ -13,7 +13,7 @@ unmet NPCs, or quests the party hasn't started.
 | `js/data.js` | All campaign content: sessions, NPCs, places, Tarokka, fortunes, quests, party, plus map pins and the travel trail | **Yes** (usually the only file) |
 | `index.html` | Page skeleton: intro, header, the five tabs, the map | Rarely |
 | `css/` | All styling and animation, one file per feature, loaded in order (later files win). **The three site colors are at the top of `01-base.css`** | Rarely |
-| `js/app/` | Builds every tab and pop-up from `data.js`; seals, stamps, search, map. Split into 8 files that share one scope and load in order | Rarely |
+| `js/app/` | Builds every tab and pop-up from `data.js`; seals, stamps, search, map. Split into 9 files that share one scope and load in order | Rarely |
 | `js/sound.js` | Sound effects made in the browser: wax cracking, paper turning, stamps, slashes (no sound files) | Rarely |
 | `sw.js` | Offline cache (service worker) | No: `VERSION` is stamped automatically |
 | `fonts/` | Self-hosted Bodoni Moda, Inter and IBM Plex Mono, subset to Latin; OFL licences included | No |
@@ -27,8 +27,16 @@ unmet NPCs, or quests the party hasn't started.
 - **Screen sizes:** every size in `css/` is written in design pixels (`var(--u)`). Up to 1920×1080 one design pixel is one pixel; on bigger screens (1440p, 4K) it grows, so the whole page keeps the same proportions instead of sitting small in the middle.
 - **Colors:** primary (ink black), secondary (parchment beige) and accent (blood red) are
   `--p`, `--s` and `--a` at the top of `css/01-base.css`. Change those three to restyle everything.
-- **Wax seals:** the latest session is always open; every older session is sealed until a
-  player breaks it. The Tarokka cards (on the Quests tab) are sealed too. An opened card has a
+- **The chronicle book** (Sessions tab): below the latest session, scrolling lifts a leather-bound
+  book out of the mist. Breaking its wax seal opens it and riffles to the newest chapter. Every
+  session is a chapter: the map of where it happened (with the trail inked up to that point) on
+  the left page, the story on the right. Drag a page to turn it, or tap a side, use the buttons or
+  the arrow keys; Contents jumps to any chapter. Phones and upright tablets show one page at a
+  time. A chapter's place comes from its title, else the places first visited that session.
+  Optional: give a session `part: "Vallaki"` in `data.js` to start a new part of the book there.
+  Links to an older session (search, NPC files) open the book at that chapter.
+- **Wax seals:** the latest session is always open; the older sessions on Home are sealed until a
+  player breaks them. The Tarokka cards (on the Quests tab) are sealed too. An opened card has a
   Reseal button that turns it back over. Each device remembers which seals it has broken, so a
   player on a new device sees them sealed again.
 - **Sealed fortunes:** each player's personal fortune (from `visions`) sits under a
@@ -62,6 +70,7 @@ No build step. Edit a file, commit, and Pages republishes in a minute or two.
 | `07-quests.css` | Quests: Tarokka reading, the quest board and its loose ends, plus the wax-sealed fortune boxes used in player pop-ups |
 | `08-popups.css` | NPC, player and place pop-ups, with their entrance and exit effects |
 | `09-character-sheet.css` | NPC character sheets and the dice tray |
+| `10-book.css` | Sessions: the chronicle book, its mist and page turns (every class starts with `bk-`) |
 
 **One rule per selector per file.** To change how something looks, find its existing rule and edit
 it there; don't add a second rule with the same selector lower down (it would silently override the
@@ -82,6 +91,7 @@ narrower** everywhere (`@media (max-width: 760px)`; desktop-only rules use `min-
 | `06-interactions.js` | Clicks (seals, chips, filters) and tab navigation |
 | `07-map.js` | The map of Barovia |
 | `08-start.js` | Search, sound toggle, and starting everything up |
+| `09-book.js` | The chronicle book on the Sessions tab |
 
 ### Smoke test
 

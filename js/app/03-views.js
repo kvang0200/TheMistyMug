@@ -152,18 +152,16 @@ function renderHome() {
    SESSIONS
    ===================================================================== */
 function renderSessions() {
-  /* three bands of colour: the page title on black, the latest session on parchment, the sealed sessions on black */
+  /* the page title on black, the latest session on parchment, then every session bound in a book
+     that rises out of the mist (built by js/app/09-book.js into #bookMount) */
   $("#v-sessions").innerHTML = `
   <section class="section sess-top"><div class="mist" style="top:calc(-120 * var(--u))" aria-hidden="true"></div><div class="wrap" style="position:relative">
-    ${head("Sessions", `The <i>chronicle</i>`, `<p>The latest session is open. Break a seal to read an older one.</p>`)}
+    ${head("Sessions", `The <i>chronicle</i>`, `<p>The latest session is open. Scroll down for the book of every session, under seal.</p>`)}
   </div></section>
   <section class="section light sess-mid"><div class="wrap">
     ${latestBlock(true).replace('id="latestText"', 'id="latestText2"')}
   </div></section>
-  <section class="section sess-list" id="sesslist"><div class="mist red" style="top:0" aria-hidden="true"></div><div class="wrap" style="position:relative">
-    <div class="subhead in stickyhead" style="margin-top:0"><h3>Every session, <i>under seal</i></h3><span class="label" style="color:var(--muted)">Newest first</span></div>
-    <div class="grid g-240 thread-host" style="margin-top:calc(40 * var(--u))">${earlier.map((s, i) => sessionCard(s, i, true)).join("")}</div>
-  </div></section>
+  <div id="bookMount"></div>
 `;
 }
 
