@@ -13,7 +13,8 @@ unmet NPCs, or quests the party hasn't started.
 | `js/data.js` | All campaign content: sessions, NPCs, places, Tarokka, fortunes, quests, party, plus map pins and the travel trail | **Yes** (usually the only file) |
 | `index.html` | Page skeleton: intro, header, the five tabs, the map | Rarely |
 | `css/` | All styling and animation, one file per feature, loaded in order (later files win). **The three site colors are at the top of `01-base.css`** | Rarely |
-| `js/app/` | Builds every tab and pop-up from `data.js`; seals, stamps, search, map. Split into 9 files that share one scope and load in order | Rarely |
+| `js/app/` | Builds every tab and pop-up from `data.js`; seals, stamps, search, map. Split into 10 files that share one scope and load in order | Rarely |
+| `js/camp.js` | Who sits where in the Home painting | No |
 | `js/sound.js` | Sound effects made in the browser: wax cracking, paper turning, stamps, slashes (no sound files) | Rarely |
 | `sw.js` | Offline cache (service worker) | No: `VERSION` is stamped automatically |
 | `fonts/` | Self-hosted Bodoni Moda, Inter and IBM Plex Mono, subset to Latin; OFL licences included | No |
@@ -22,8 +23,13 @@ unmet NPCs, or quests the party hasn't started.
 ## How the page works
 
 - **Tabs:** Home, Sessions, NPCs, Locations (interactive map + list), Quests.
-- **Home** is the players' landing page: title card, then the players (tap a card for their file), then the latest session.
-- **Scroll motion:** pinned scenes (the Home title card holds while the page slides up over it;), sticky filter bars on NPCs and Quests, cards rising into place, and a reading bar under the header. The Tarokka cards are dealt onto the table when Quests opens. Hovering a player card flips their portrait over in front of it. A small scroll engine in `app.js` (SX) drives it in every browser and only measures what is on screen. On touch screens (iPad, phones) nothing follows the finger: each card is revealed once as it comes on screen and the motion plays on a timer, pinned scenes are off, and the film grain and portrait sway hold still, so text never wobbles while scrolling.
+- **Home** is one tall painting (`img/campfire-*.webp`). The first screen is only the night sky, with the title and a
+  link to the latest session; scrolling down reaches the party around the campfire. Hovering someone lights them and
+  shows their name, species, class and level (Lancelot shows only his name); clicking opens their file. On touch screens the first tap
+  shows the label and the second opens the file. Upright screens show the sky and the campfire as two crops that
+  fade into each other, so everyone fits. Names, classes and levels come from `data.js`. The outlines and lit
+  cut-outs (`js/camp.js`, `img/camp-*.webp`) match this exact painting: a new painting needs new ones.
+- **Scroll motion:** sticky filter bars on NPCs and Quests, cards rising into place, and a reading bar under the header. The Tarokka cards are dealt onto the table when Quests opens. A small scroll engine in `app.js` (SX) drives it in every browser and only measures what is on screen. On touch screens (iPad, phones) nothing follows the finger: each card is revealed once as it comes on screen and the motion plays on a timer, and the film grain and portrait sway hold still, so text never wobbles while scrolling.
 - **Screen sizes:** every size in `css/` is written in design pixels (`var(--u)`). Up to 1920×1080 one design pixel is one pixel; on bigger screens (1440p, 4K) it grows, so the whole page keeps the same proportions instead of sitting small in the middle.
 - **Colors:** primary (ink black), secondary (parchment beige) and accent (blood red) are
   `--p`, `--s` and `--a` at the top of `css/01-base.css`. Change those three to restyle everything.
@@ -35,8 +41,8 @@ unmet NPCs, or quests the party hasn't started.
   time. A chapter's place comes from its title, else the places first visited that session.
   Optional: give a session `part: "Vallaki"` in `data.js` to start a new part of the book there.
   Links to an older session (search, NPC files) open the book at that chapter.
-- **Wax seals:** the latest session is always open; the older sessions on Home are sealed until a
-  player breaks them. The Tarokka cards (on the Quests tab) are sealed too. An opened card has a
+- **Wax seals:** the latest session is always open; the book of older sessions is sealed
+  until a player breaks it. The Tarokka cards (on the Quests tab) are sealed too. An opened card has a
   Reseal button that turns it back over. Each device remembers which seals it has broken, so a
   player on a new device sees them sealed again.
 - **Sealed fortunes:** each player's personal fortune (from `visions`) sits under a
@@ -62,8 +68,8 @@ No build step. Edit a file, commit, and Pages republishes in a minute or two.
 | `css/` file | What's in it |
 |---|---|
 | `01-base.css` | Colors, fonts, design pixels, shared keyframes, and pieces every page uses: cards, labels, stamps, chips, wax seals, flip cards, scroll motion, film grain |
-| `02-header.css` | Intro, header (tabs, search, sound) and page transitions |
-| `03-home.css` | Home: title card, Strahd's card, the dice, players, latest session |
+| `02-header.css` | Intro, header (tabs, search, sound) |
+| `03-home.css` | The latest session block (Sessions tab) and the page-change animation |
 | `04-sessions.css` | Sessions: chronicle bands, redactions, sticky list heading |
 | `05-npcs.css` | NPCs: card wall, group headings, filter bar |
 | `06-locations.css` | Locations: interactive map and list |
@@ -71,6 +77,7 @@ No build step. Edit a file, commit, and Pages republishes in a minute or two.
 | `08-popups.css` | NPC, player and place pop-ups, with their entrance and exit effects |
 | `09-character-sheet.css` | NPC character sheets and the dice tray |
 | `10-book.css` | Sessions: the chronicle book, its mist and page turns (every class starts with `bk-`) |
+| `11-camp.css` | Home: the campfire painting, labels and firelight |
 
 **One rule per selector per file.** To change how something looks, find its existing rule and edit
 it there; don't add a second rule with the same selector lower down (it would silently override the
@@ -84,7 +91,7 @@ narrower** everywhere (`@media (max-width: 760px)`; desktop-only rules use `min-
 | `js/app/` file | What's in it |
 |---|---|
 | `01-core.js` | Helpers, saved seals, wax seal art, particle effects |
-| `02-motion.js` | Scroll motion engine (SX), pinned scenes, dealt cards |
+| `02-motion.js` | Scroll motion engine (SX), dealt cards |
 | `03-views.js` | Builds the Home, Sessions, NPCs, Locations and Quests tabs |
 | `04-popups.js` | NPC, player and location pop-ups and the character sheet |
 | `05-dice.js` | The 3D d20 and the dice tray |
@@ -92,6 +99,7 @@ narrower** everywhere (`@media (max-width: 760px)`; desktop-only rules use `min-
 | `07-map.js` | The map of Barovia |
 | `08-start.js` | Search, sound toggle, and starting everything up |
 | `09-book.js` | The chronicle book on the Sessions tab |
+| `10-camp.js` | Home: lighting up and opening the people at the campfire |
 
 ### Smoke test
 

@@ -98,8 +98,7 @@
 }
 
 /* portraits: the silhouette now fills its frame (it had collapsed to 1px, leaving only a red smudge) */
-.npc-ph > .sil,
-.villain .sil {
+.npc-ph > .sil {
   width: 100%;
   height: 100%;
 }

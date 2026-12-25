@@ -1,0 +1,428 @@
+/* Home: one tall painting. The night sky fills the first screen; scrolling down reaches the party
+   around the campfire (js/camp.js, js/app/10-camp.js).
+   Each selector is styled in one place in this file: to change something, edit its existing
+   rule instead of adding a new one lower down (npm test checks this). Phone, touch-screen and
+   reduced-motion versions go in their @media blocks. */
+
+.camp {
+  --sh: 100vh; /* one screen */
+  /* painting height: tall enough that the first screen is only sky */
+  --ih: max(1.82 * var(--sh), 56.25vw);
+  --iw: calc(var(--ih) * 16 / 9);
+  --mid: 0.5; /* the middle of the party, Lala's back to Namroc's cloak, across the painting */
+  --drop: calc(0.045 * var(--sh)); /* the painting starts this far down, behind the header */
+  position: relative;
+  height: calc(var(--ih) + var(--drop));
+  margin-top: calc(-1 * var(--hdr, calc(66 * var(--u)))); /* the sky runs up behind the header */
+  overflow: hidden;
+  background: #05060c;
+}
+@supports (height: 100svh) {
+  .camp {
+    --sh: 100svh;
+  }
+}
+.hdr.on-art {
+  background: linear-gradient(rgba(5, 6, 12, 0.82), rgba(5, 6, 12, 0.45));
+  border-bottom-color: transparent;
+}
+/* centred on the party, without ever leaving a gap at either side */
+.camp-scene {
+  position: absolute;
+  top: var(--drop);
+  left: min(0px, max(100% - var(--iw), 50% - var(--mid) * var(--iw)));
+  width: var(--iw);
+  height: var(--ih);
+}
+.camp-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+/* the painting's top edge melts into the dark behind the header */
+.camp-scene > .camp-img {
+  -webkit-mask-image: linear-gradient(transparent, #000 4%);
+  mask-image: linear-gradient(transparent, #000 4%);
+}
+.camp-sky {
+  display: none;
+}
+
+/* ---- the fire breathes, and a few embers rise from it ---- */
+.camp-fire {
+  position: absolute;
+  left: 33%;
+  top: 62%;
+  width: 36%;
+  height: 42%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 140, 50, 0.3),
+    rgba(255, 90, 20, 0.1) 50%,
+    transparent
+  );
+  animation: campFlicker 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes campFlicker {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  31% {
+    opacity: 0.6;
+  }
+  52% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.5;
+  }
+  84% {
+    opacity: 0.85;
+  }
+}
+.embers {
+  position: absolute;
+  left: 50.8%;
+  top: 80%;
+  pointer-events: none;
+}
+.embers i {
+  position: absolute;
+  left: calc(var(--x) * 1px);
+  width: calc(4 * var(--u));
+  height: calc(4 * var(--u));
+  border-radius: 50%;
+  background: #ffb45e;
+  box-shadow: 0 0 calc(8 * var(--u)) calc(2 * var(--u)) rgba(255, 110, 30, 0.6);
+  opacity: 0;
+  animation: ember 5.5s linear infinite;
+  animation-delay: calc(var(--n) * -0.63s);
+}
+.embers i:nth-child(1) {
+  --n: 0;
+  --x: -14;
+  --s: 34px;
+}
+.embers i:nth-child(2) {
+  --n: 1;
+  --x: 8;
+  --s: -28px;
+}
+.embers i:nth-child(3) {
+  --n: 2;
+  --x: -4;
+  --s: 52px;
+}
+.embers i:nth-child(4) {
+  --n: 3;
+  --x: 18;
+  --s: 12px;
+}
+.embers i:nth-child(5) {
+  --n: 4;
+  --x: -20;
+  --s: -44px;
+}
+.embers i:nth-child(6) {
+  --n: 5;
+  --x: 2;
+  --s: 24px;
+}
+.embers i:nth-child(7) {
+  --n: 6;
+  --x: 12;
+  --s: -14px;
+}
+.embers i:nth-child(8) {
+  --n: 7;
+  --x: -8;
+  --s: 40px;
+}
+.embers i:nth-child(9) {
+  --n: 8;
+  --x: 5;
+  --s: -34px;
+}
+@keyframes ember {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  12% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.7;
+    transform: translate(var(--s), calc(var(--ih) * -0.17));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--s) * -0.4), calc(var(--ih) * -0.3)) scale(0.5);
+  }
+}
+
+/* ---- hovering someone: they catch the firelight, everyone else falls into shadow ---- */
+.camp-dim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 9% 16% at 50.8% 83%, transparent 40%, rgba(4, 5, 12, 0.6));
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.camp.has-lit .camp-dim {
+  opacity: 1;
+}
+.camp-lit {
+  position: absolute;
+  max-width: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+}
+.camp-lit.on {
+  opacity: 1;
+}
+.camp-hits {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.camp-hits path {
+  fill: transparent;
+  pointer-events: all;
+  cursor: pointer;
+  outline: none; /* keyboard focus lights the figure instead */
+}
+.camp-tag {
+  --up: calc(-100% - 14 * var(--u));
+  position: absolute;
+  z-index: 3;
+  transform: translate(calc(-50% + var(--nudge, 0px)), var(--up));
+  display: flex;
+  flex-direction: column;
+  gap: calc(5 * var(--u));
+  padding: calc(12 * var(--u)) calc(20 * var(--u)) calc(13 * var(--u)) calc(16 * var(--u));
+  background: var(--s);
+  color: var(--p);
+  border-left: calc(5 * var(--u)) solid var(--a);
+  box-shadow: 0 calc(14 * var(--u)) calc(34 * var(--u)) rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  clip-path: inset(0 100% 0 0);
+}
+.camp-tag.down {
+  --up: calc(6 * var(--u));
+}
+.camp-tag.on {
+  visibility: visible;
+  clip-path: inset(-60px -60px -60px 0);
+  transition: clip-path 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.camp-tag b {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: calc(32 * var(--u));
+  line-height: 1;
+}
+.camp-tag span {
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+}
+
+/* ---- the words on the sky ---- */
+.camp-title {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--sh);
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: calc(var(--sh) * 0.13);
+  pointer-events: none;
+}
+.camp-title > .wrap {
+  width: 100%;
+}
+.camp-name {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: min(11vw, 24vh, calc(190 * var(--u)));
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.camp-line {
+  margin: calc(14 * var(--u)) 0 0;
+  font-family: var(--serif);
+  font-size: calc(30 * var(--u));
+  line-height: 1.2;
+}
+/* once you reach the fire, the words on the sky step aside */
+.camp-title,
+.camp-down {
+  transition:
+    opacity 0.4s ease,
+    visibility 0.4s;
+}
+.camp.at-fire .camp-title,
+.camp.at-fire .camp-down {
+  opacity: 0;
+  visibility: hidden;
+}
+.camp-last {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  min-height: calc(44 * var(--u));
+  margin-top: calc(14 * var(--u));
+  pointer-events: auto;
+}
+.camp-last .t {
+  font-family: var(--serif);
+  font-size: calc(19 * var(--u));
+  text-decoration: underline;
+  text-decoration-color: var(--a);
+  text-decoration-thickness: calc(2 * var(--u));
+  text-underline-offset: calc(6 * var(--u));
+}
+.camp-last svg {
+  width: calc(18 * var(--u));
+  height: calc(18 * var(--u));
+  transition: translate 0.2s ease;
+}
+.camp-last:hover svg {
+  translate: calc(5 * var(--u)) 0;
+}
+.camp-down {
+  position: absolute;
+  left: calc(50% - 60 * var(--u));
+  width: calc(120 * var(--u));
+  top: calc(var(--sh) - 72 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  padding: calc(6 * var(--u)) 0;
+}
+.camp-down svg {
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  animation: campDown 2.4s ease-in-out infinite;
+}
+@keyframes campDown {
+  50% {
+    translate: 0 calc(6 * var(--u));
+  }
+}
+/* where "The party" scrolls to: the last full screen of the painting */
+.camp-party {
+  position: absolute;
+  bottom: 0;
+  height: var(--sh);
+}
+.camp-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(18 * var(--u));
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* tablets held sideways: a touch smaller, so all five still fit across */
+@media (max-aspect-ratio: 170/100) {
+  .camp {
+    --ih: max(1.72 * var(--sh), 56.25vw);
+  }
+}
+
+/* ---- upright screens (phones, tablets held upright, squarish windows) ----
+   The painting is too wide to fit five people at that height, so the sky keeps its own
+   full-screen crop and the campfire sits under it at the size that fits everyone. Both fade
+   into the dark treeline, so it still reads as one picture. */
+@media (max-aspect-ratio: 157/100) {
+  .camp {
+    --iw: 196vw;
+    --ih: calc(var(--iw) * 9 / 16);
+    --room: calc(150 * var(--u)); /* dark ground under the fire, for the name label */
+    height: calc(var(--sh) * 0.97 + var(--ih) * 0.56 + var(--room));
+  }
+  .camp-sky {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--sh);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 74%, transparent 99%);
+    mask-image: linear-gradient(#000 74%, transparent 99%);
+  }
+  .camp-sky .camp-img {
+    inset: 0 auto auto 50%;
+    height: calc(var(--sh) * 1.8);
+    width: calc(var(--sh) * 3.2);
+    translate: -68.5% 0; /* the moon and the castle in the middle */
+  }
+  .camp-scene {
+    top: auto;
+    bottom: var(--room);
+    left: calc(50% - var(--mid) * var(--iw));
+  }
+  .camp-scene > .camp-img {
+    -webkit-mask-image: linear-gradient(transparent 36%, #000 53%, #000 90%, transparent);
+    mask-image: linear-gradient(transparent 36%, #000 53%, #000 90%, transparent);
+  }
+  .camp-scene > .camp-dim {
+    -webkit-mask-image: linear-gradient(transparent 36%, #000 53%, #000 90%, transparent);
+    mask-image: linear-gradient(transparent 36%, #000 53%, #000 90%, transparent);
+  }
+  .camp-title {
+    padding-bottom: calc(var(--sh) * 0.15);
+    text-align: center;
+  }
+  .camp-name {
+    font-size: min(18vw, 15vh);
+  }
+  /* the label always sits in the same place, under the fire */
+  .camp-tag,
+  .camp-tag.down {
+    left: calc(var(--mid) * 100%) !important;
+    top: 100% !important;
+    transform: translate(-50%, calc(-10 * var(--u)));
+  }
+  .camp.has-lit .camp-hint {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .camp-line {
+    font-size: calc(23 * var(--u));
+  }
+  .embers i {
+    width: 3px;
+    height: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camp-fire,
+  .camp-down svg {
+    animation: none;
+  }
+  .embers {
+    display: none;
+  }
+}

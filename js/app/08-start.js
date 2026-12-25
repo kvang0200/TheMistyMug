@@ -141,87 +141,6 @@ renderSessions();
 renderNpcs();
 renderLocList();
 renderQuests();
-/* the flipped portrait covers each player card from the stats down, so the name and class always stay visible */
-/* the dice fill the space under Strahd's card, whatever the screen size */
-/* the size of one design pixel (--u), which grows on very large screens */
-function unitPx() {
-  const d = document.createElement("div");
-  d.style.cssText = "position:absolute;visibility:hidden;width:calc(100 * var(--u))";
-  document.body.appendChild(d);
-  const u = d.offsetWidth / 100;
-  d.remove();
-  return u || 1;
-}
-function fitDice() {
-  const dc = $(".dice");
-  if (!dc || !dc.offsetParent) return;
-  const v = dc.parentElement,
-    card = v.querySelector(".card");
-  if (!card) return;
-  const below =
-    v.clientHeight - (card.parentElement.offsetTop + card.offsetTop + card.offsetHeight);
-  dc.style.setProperty(
-    "--dsz",
-    Math.round(
-      Math.max(220 * unitPx(), Math.min(1000 * unitPx(), below * 0.92, innerWidth * 0.3))
-    ) + "px"
-  );
-}
-/* title card: the headline grows to fill spare height, and a stacked layout (Strahd's card below the text) gets the straight red band */
-function fitCover() {
-  const cv = $(".cover.sstage");
-  if (!cv || !cv.offsetParent) return;
-  const copy = cv.querySelector(".cover-copy"),
-    vil = cv.querySelector(".villain"),
-    hl = cv.querySelector(".headline");
-  /* measure in the normal layout: clear the previous result first, or a stacked layout would keep itself stacked */
-  cv.classList.remove("stacked");
-  if (hl) hl.style.fontSize = "";
-  cv.classList.toggle("stacked", !!(vil && copy && vil.offsetTop > copy.offsetTop + 40));
-  if (!hl) return;
-  /* only grow on laptop-sized screens; large monitors keep the normal headline */
-  if (innerWidth <= 760 || cv.classList.contains("stacked") || innerWidth / unitPx() > 1600) return;
-  const room = innerHeight - $("#hdr").offsetHeight;
-  if (cv.offsetHeight > room) return;
-  const base = parseFloat(getComputedStyle(hl).fontSize);
-  let lo = base,
-    hi = Math.min(base * 1.35, innerHeight * 0.12);
-  for (let k = 0; k < 7; k++) {
-    const mid = (lo + hi) / 2;
-    hl.style.fontSize = mid + "px";
-    if (cv.offsetHeight <= room && hl.scrollWidth <= hl.clientWidth + 2) lo = mid;
-    else hi = mid;
-  }
-  hl.style.fontSize = lo + "px";
-}
-function fitPhotos() {
-  fitCover();
-  fitDice();
-  $$(".pslot").forEach((sl) => {
-    let el = sl.querySelector(".stats"),
-      y = 0;
-    if (!el || !el.offsetParent) return;
-    while (el && el !== sl) {
-      y += el.offsetTop;
-      el = el.offsetParent;
-    }
-    sl.style.setProperty("--ptop", y - 6 + "px");
-  });
-}
-$("#v-home").addEventListener(
-  "pointermove",
-  (e) => {
-    const sl = e.target.closest(".pslot");
-    if (!sl) return;
-    const r = sl.getBoundingClientRect();
-    sl.style.setProperty("--mx", (((e.clientX - r.left) / r.width) * 100).toFixed(1) + "%");
-    sl.style.setProperty("--my", (((e.clientY - r.top) / r.height) * 100).toFixed(1) + "%");
-  },
-  { passive: true }
-);
-fitPhotos();
-addEventListener("resize", () => requestAnimationFrame(fitPhotos));
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPhotos);
 /* touch screens: mark whatever is being pressed so it can sink in and spring back.
    (Phone browsers, Safari especially, don't reliably apply :active to a tap.) */
 (() => {
@@ -276,13 +195,6 @@ if (!introSeen && !reduced) {
     $("#intro").classList.add("gone");
   }, 950);
 } else $("#v-home").style.setProperty("--base", "0s");
-/* Strahd's HOSTILE stamp lands with a thud (if sound has already been woken by a tap) */
-setTimeout(
-  () => {
-    if (current === "home") Sound.stamp();
-  },
-  (introSeen ? 0 : 600) + 1800
-);
 show(location.hash.slice(1) || "home", false);
 
 /* once the page is idle, fetch the small map and fog so Locations opens without a stall */

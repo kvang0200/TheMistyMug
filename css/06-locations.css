@@ -353,12 +353,6 @@
 #locList .grid > .in:nth-child(even) {
   translate: calc((1 - var(--sxe, 1)) * calc(90 * var(--u))) 0;
 }
-.after-pin {
-  position: relative;
-  z-index: 2;
-  background: var(--p);
-  box-shadow: 0 calc(-30 * var(--u)) calc(70 * var(--u)) rgba(0, 0, 0, 0.6);
-}
 .here b::after {
   content: "";
   position: absolute;
