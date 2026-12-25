@@ -18,7 +18,6 @@ const SX = (() => {
   let raf = 0,
     io = null;
   const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-  const wide = window.matchMedia ? matchMedia("(min-width:1100px)") : { matches: true };
   const once = !!(window.matchMedia && matchMedia("(hover: none)").matches);
   function set(el, k, v) {
     const t = v.toFixed(3);
@@ -57,77 +56,12 @@ const SX = (() => {
   }
   const measure = (el, vh) => write(read(el, vh));
 
-  /* PINS: a wrapper [data-pin] holds a .stage that sticks to the screen while you
-     scroll through the wrapper. The wrapper is made tall enough for the scene:
-       cover  the title card holds still while it settles, then the next part of
-              the page slides up over it
-     --pt is the scene's progress (0 to 1), --pu how far the next part has covered it. */
-  let pins = [];
-  const ro = "ResizeObserver" in window ? new ResizeObserver(() => kick()) : null;
-  function findPins() {
-    pins.forEach((p) => {
-      if (!p.isConnected || !p.closest(".view.on")) off(p);
-    });
-    pins = $$(".view.on [data-pin]");
-    pins.forEach((p) => {
-      if (ro && !p._ro) {
-        p._ro = 1;
-        ro.observe(p.querySelector(".sstage"));
-      }
-    });
-  }
-  function off(p) {
-    if (!p.classList.contains("on")) return;
-    p.classList.remove("on");
-    p.style.height = "";
-    p._h = null;
-    p._ov = null;
-    const nx = p.nextElementSibling;
-    if (nx && nx.classList.contains("after-pin")) nx.style.marginTop = "";
-  }
-  function pinRead(p, vh, hdr) {
-    const type = p.dataset.pin,
-      active = !reduced && !once && wide.matches;
-    if (!active) return { p, active };
-    const stage = p.querySelector(".sstage"),
-      sh = stage.offsetHeight,
-      room = vh - hdr;
-    const stick = sh > room ? vh - sh : hdr + (type === "cover" ? 0 : (room - sh) / 2);
-    const L = type === "cover" ? vh * 0.55 : 0,
-      O = type === "cover" ? vh : 0;
-    return { p, active, type, stage, sh, stick, L, O, top: p.getBoundingClientRect().top };
-  }
-  function pinWrite(r) {
-    const p = r.p;
-    if (!r.active) {
-      off(p);
-      return;
-    }
-    if (!p.classList.contains("on")) p.classList.add("on");
-    px(p, "--stick", r.stick);
-    const h = Math.round(r.sh + r.L + r.O);
-    if (p._h !== h) {
-      p._h = h;
-      p.style.height = h + "px";
-    }
-    const nx = p.nextElementSibling;
-    if (nx && nx.classList.contains("after-pin") && p._ov !== r.O) {
-      p._ov = r.O;
-      nx.style.marginTop = -r.O + "px";
-    }
-    const d = r.stick - r.top,
-      t = r.L ? clamp(d / r.L) : 0;
-    set(p, "--pt", t);
-    set(p, "--pu", r.O ? clamp((d - r.L) / r.O) : 0);
-  }
-
   function frame() {
     raf = 0;
     const vh = innerHeight,
       y = scrollY,
       H = rootEl.scrollHeight - vh,
       hdr = $("#hdr").offsetHeight;
-    const pr = pins.map((p) => pinRead(p, vh, hdr));
     const els = [];
     live.forEach((el) => {
       if (!el.isConnected) live.delete(el);
@@ -135,7 +69,6 @@ const SX = (() => {
     });
     px(rootEl, "--hdr", hdr);
     set(rootEl, "--sp", H > 0 ? clamp(y / H) : 0);
-    pr.forEach(pinWrite);
     els.forEach(write);
   }
   const kick = () => {
@@ -156,7 +89,6 @@ const SX = (() => {
         },
         { rootMargin: "30% 0px 30% 0px" }
       );
-    findPins();
     if (!reduced) {
       const vh = innerHeight;
       $$(SEL).forEach((el) => {
@@ -170,7 +102,6 @@ const SX = (() => {
     kick();
   }
   addEventListener("resize", kick);
-  if (wide.addEventListener) wide.addEventListener("change", kick);
   if (!reduced) {
     rootEl.classList.add("sx");
     if (once) rootEl.classList.add("sx-once");

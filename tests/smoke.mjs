@@ -76,7 +76,6 @@ for (const vp of VIEWPORTS) {
   // pop-ups: NPC, player and place, each opened by tapping the real thing on the page
   const popups = [
     { kind: "npc", tab: "npcs", sel: "#v-npcs a.card.npc" },
-    { kind: "player", tab: "home", sel: "#v-home [data-pcard]" },
     { kind: "place", tab: "locations", sel: null }, // map pins need a drag-free tap; opened directly below
   ];
   for (const p of popups) {
@@ -115,6 +114,44 @@ for (const vp of VIEWPORTS) {
     await wait(1000);
     check(await page.evaluate(() => !document.getElementById("modal").classList.contains("on")),
       at(`${p.kind} pop-up closes`));
+  }
+
+  // Home: everyone at the campfire lights up with the right label, then opens the right file
+  await page.click('#nav a[href="#home"]');
+  await wait(1000);
+  await page.evaluate(() => document.getElementById("party").scrollIntoView({ behavior: "instant" }));
+  await wait(600);
+  for (const who of await page.evaluate(() => campFolk().map(({ key, name, sub }) => ({ key, name, sub })))) {
+    const spot = await page.evaluate((k) => {
+      const el = document.querySelector(`[data-camp="${k}"]`), r = el.getBoundingClientRect();
+      for (let i = 1; i < 20; i++) for (let j = 1; j < 20; j++) {
+        const x = r.x + (r.width * j) / 20, y = r.y + (r.height * i) / 20;
+        if ([[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]].every(([a, b]) => document.elementFromPoint(x + a, y + b) === el)) return { x, y };
+      }
+      return null;
+    }, who.key);
+    check(!!spot, at(`${who.name} can be reached at the campfire`));
+    if (!spot) continue;
+    if (vp.mobile) await page.touchscreen.tap(spot.x, spot.y);
+    else await page.mouse.move(spot.x, spot.y);
+    await wait(500);
+    const tag = await page.evaluate(() => {
+      const t = document.getElementById("campTag"), r = t.getBoundingClientRect();
+      return { on: t.classList.contains("on"), text: [...t.children].map((c) => c.textContent).join("|"),
+        fits: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight,
+        modal: document.getElementById("modal").classList.contains("on") };
+    });
+    check(tag.on && tag.text === who.name + (who.sub ? "|" + who.sub : ""), at(`${who.name}'s campfire label`));
+    check(tag.fits, at(`${who.name}'s label fits the screen`));
+    check(!tag.modal, at(`${who.name}'s file waits for a click or second tap`));
+    if (vp.mobile) await page.touchscreen.tap(spot.x, spot.y);
+    else await page.mouse.click(spot.x, spot.y);
+    await wait(1200);
+    check((await page.evaluate(() => document.getElementById("sheetName")?.getAttribute("aria-label"))) === who.name,
+      at(`${who.name}'s file opens from the campfire`));
+    if (who.key === "lala") { await wait(1400); await shot("popup-player"); }
+    await page.click("#modal [data-close]");
+    await wait(1000);
   }
 
   // character sheet + a dice roll

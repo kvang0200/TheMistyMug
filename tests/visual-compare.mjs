@@ -106,10 +106,7 @@ async function walk(page, shot) {
     await wait(1100);
   }
   await go("home");
-  const card = page.locator("#v-home [data-pcard]").first();
-  await card.scrollIntoViewIfNeeded();
-  await wait(600);
-  await card.click({ position: { x: 20, y: 20 } });
+  await page.evaluate(() => openPc(PCS[0].id));
   await wait(2600);
   await shot("popup-player");
   await page.click("#modal [data-close]");

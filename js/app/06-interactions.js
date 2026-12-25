@@ -187,11 +187,6 @@ document.addEventListener("click", (e) => {
     if (el) el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
     return;
   }
-  const pcd = t.closest("[data-pcard]");
-  if (pcd && !t.closest(".sealbox,button,a")) {
-    openPc(pcd.dataset.pcard);
-    return;
-  }
   const fl = t.closest("[data-fortune]");
   if (fl) {
     e.preventDefault();
@@ -280,6 +275,7 @@ function show(v, fx = true, after) {
   if (changed) {
     current = v;
     VIEWS.forEach((k) => $("#v-" + k).classList.toggle("on", k === v));
+    $("#hdr").classList.toggle("on-art", v === "home");
     $$("#nav a").forEach((a) =>
       a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + v)
     );
@@ -314,7 +310,6 @@ function show(v, fx = true, after) {
   requestAnimationFrame(() => {
     SX.scan();
     if (changed) Deal.prep();
-    if (v === "home") fitPhotos();
   });
   if (after) requestAnimationFrame(() => requestAnimationFrame(after));
 }
