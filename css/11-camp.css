@@ -6,13 +6,13 @@
 
 .camp {
   --sh: 100vh; /* one screen */
-  --ih: max(
-    1.88 * var(--sh),
-    56.25vw
-  ); /* painting height: 1.88 screens puts only sky on the first one */
+  /* painting height: tall enough that the first screen is only sky */
+  --ih: max(1.82 * var(--sh), 56.25vw);
   --iw: calc(var(--ih) * 16 / 9);
+  --mid: 0.5; /* the middle of the party, Lala's back to Namroc's cloak, across the painting */
+  --drop: calc(0.045 * var(--sh)); /* the painting starts this far down, behind the header */
   position: relative;
-  height: var(--ih);
+  height: calc(var(--ih) + var(--drop));
   margin-top: calc(-1 * var(--hdr, calc(66 * var(--u)))); /* the sky runs up behind the header */
   overflow: hidden;
   background: #05060c;
@@ -26,11 +26,11 @@
   background: linear-gradient(rgba(5, 6, 12, 0.82), rgba(5, 6, 12, 0.45));
   border-bottom-color: transparent;
 }
-/* centred on the campfire, without ever leaving a gap at either side */
+/* centred on the party, without ever leaving a gap at either side */
 .camp-scene {
   position: absolute;
-  top: 0;
-  left: min(0px, max(100% - var(--iw), 50% - 0.518 * var(--iw)));
+  top: var(--drop);
+  left: min(0px, max(100% - var(--iw), 50% - var(--mid) * var(--iw)));
   width: var(--iw);
   height: var(--ih);
 }
@@ -40,6 +40,11 @@
   width: 100%;
   height: 100%;
   max-width: none;
+}
+/* the painting's top edge melts into the dark behind the header */
+.camp-scene > .camp-img {
+  -webkit-mask-image: linear-gradient(transparent, #000 4%);
+  mask-image: linear-gradient(transparent, #000 4%);
 }
 .camp-sky {
   display: none;
@@ -338,9 +343,9 @@
 }
 
 /* tablets held sideways: a touch smaller, so all five still fit across */
-@media (max-aspect-ratio: 166/100) {
+@media (max-aspect-ratio: 170/100) {
   .camp {
-    --ih: max(1.8 * var(--sh), 56.25vw);
+    --ih: max(1.72 * var(--sh), 56.25vw);
   }
 }
 
@@ -373,7 +378,7 @@
   .camp-scene {
     top: auto;
     bottom: var(--room);
-    left: calc(50% - 0.518 * var(--iw));
+    left: calc(50% - var(--mid) * var(--iw));
   }
   .camp-scene > .camp-img {
     -webkit-mask-image: linear-gradient(transparent 36%, #000 53%, #000 90%, transparent);
@@ -393,7 +398,7 @@
   /* the label always sits in the same place, under the fire */
   .camp-tag,
   .camp-tag.down {
-    left: 51.8% !important;
+    left: calc(var(--mid) * 100%) !important;
     top: 100% !important;
     transform: translate(-50%, calc(-10 * var(--u)));
   }
