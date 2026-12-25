@@ -1,4 +1,4 @@
-/* The intro, the header (brand, tabs, search, sound) and the page transitions.
+/* The intro, the header (brand, tabs, search, sound).
    Files in css/ load in number order; a later file wins when two rules tie.
    Each selector is styled in one place in this file: to change something, edit its existing
    rule instead of adding a new one lower down (npm test checks this). Phone, touch-screen and
@@ -57,22 +57,6 @@
 }
 .intro.gone {
   display: none;
-}
-/* view change: a red slash cuts across */
-.cut {
-  position: fixed;
-  left: -30%;
-  right: -30%;
-  top: 45%;
-  height: calc(140 * var(--u));
-  margin-top: calc(-70 * var(--u));
-  background: var(--a);
-  z-index: 80;
-  pointer-events: none;
-  transform: translateX(-150%) rotate(-12deg);
-}
-.cut.go {
-  animation: slashPass 0.5s cubic-bezier(0.75, 0, 0.2, 1) both;
 }
 /* HEADER */
 .hdr {

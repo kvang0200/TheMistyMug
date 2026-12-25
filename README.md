@@ -68,7 +68,7 @@ No build step. Edit a file, commit, and Pages republishes in a minute or two.
 | `css/` file | What's in it |
 |---|---|
 | `01-base.css` | Colors, fonts, design pixels, shared keyframes, and pieces every page uses: cards, labels, stamps, chips, wax seals, flip cards, scroll motion, film grain |
-| `02-header.css` | Intro, header (tabs, search, sound) and page transitions |
+| `02-header.css` | Intro, header (tabs, search, sound) |
 | `03-home.css` | The latest session block (Sessions tab) and the page-change animation |
 | `04-sessions.css` | Sessions: chronicle bands, redactions, sticky list heading |
 | `05-npcs.css` | NPCs: card wall, group headings, filter bar |
