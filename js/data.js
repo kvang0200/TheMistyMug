@@ -976,7 +976,7 @@ const DATA = {
     {
       r: "Vallaki",
       n: "The Black Market",
-      p: "Disguised as an abortion clinic and run by Fiona's cult. Robbed by the party.",
+      p: "Hidden behind a false front in Vallaki. Robbed by the party.",
       s: "18",
       g: "skull",
     },

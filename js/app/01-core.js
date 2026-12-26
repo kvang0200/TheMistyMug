@@ -106,6 +106,8 @@ function redacted(text) {
     (m, w) => `<span class="redact" style="--d:${(i++ * 0.08).toFixed(2)}s">${w}</span>`
   );
 }
+/* the same words as a search preview shows them, so results never give a redaction away */
+const masked = (text) => String(text).replace(/\[\[(.+?)\]\]/g, "[redacted]");
 const plain = (text) => String(text).replace(/\[\[(.+?)\]\]/g, "$1");
 
 /* ---------- seals: remembered on this device ---------- */

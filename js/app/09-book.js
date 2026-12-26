@@ -148,24 +148,39 @@ const Book = (() => {
     now.forEach((p) => {
       s += `<circle class="bk-pin-ring" cx="${p.x}" cy="${p.y}" r="${r * 1.9}" stroke-width="${sw * 0.45}"/><circle class="bk-pin-now" cx="${p.x}" cy="${p.y}" r="${r}" stroke-width="${sw * 0.6}"/>`;
     });
-    (labels || now).forEach((p) => {
+    /* names go beside their pin, on whichever side is clearest of the page edge, the other pins
+       and the names already placed */
+    const boxes = [];
+    const hit = (a, b) =>
+      Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) *
+      Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    const named = labels || now;
+    named.forEach((p) => {
       const name = p.label || p.key,
         w = fs * 0.46 * name.length,
-        gap = r * 2.4;
-      let x = p.x + gap,
-        y = p.y + fs * 0.35,
-        anchor = "start";
-      if (x + w > vx + vw * 0.86) {
-        if (p.x - gap - w > vx + vw * 0.14) {
-          x = p.x - gap;
-          anchor = "end";
-        } else {
-          x = p.x;
-          y = p.y - gap - fs * 0.15;
-          anchor = "middle";
-        }
-      }
-      s += `<text class="bk-plabel" x="${x}" y="${y}" font-size="${fs}" stroke-width="${fs * 0.22}" text-anchor="${anchor}">${esc(name)}</text>`;
+        gap = r * 2.4,
+        mid = p.y + fs * 0.35,
+        up = p.y - gap - fs * 0.15,
+        down = p.y + gap + fs * 0.75;
+      let best = null;
+      [
+        ["start", p.x + gap, mid],
+        ["end", p.x - gap, mid],
+        ["middle", p.x, up],
+        ["middle", p.x, down],
+      ].forEach(([anchor, x, y]) => {
+        const x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2,
+          b = [x0, y - fs * 0.8, x0 + w, y + fs * 0.25];
+        let cost =
+          (Math.max(0, vx + vw * 0.1 - b[0]) + Math.max(0, b[2] - (vx + vw * 0.9))) * fs * 3;
+        boxes.forEach((o) => (cost += hit(b, o) * 4));
+        named.forEach((o) => {
+          if (o !== p) cost += hit(b, [o.x - r * 2, o.y - r * 2, o.x + r * 2, o.y + r * 2]) * 2;
+        });
+        if (!best || cost < best.cost - 1) best = { cost, anchor, x, y, b };
+      });
+      boxes.push(best.b);
+      s += `<text class="bk-plabel" x="${best.x}" y="${best.y}" font-size="${fs}" stroke-width="${fs * 0.22}" text-anchor="${best.anchor}">${esc(name)}</text>`;
     });
     return s + "</svg>";
   }
@@ -346,6 +361,9 @@ const Book = (() => {
       single ? Math.min(W - 36, (H - 34) / 1.38, 560) : Math.min((W - 70) / 2, (H - 40) / 1.38, 600)
     );
     book.style.setProperty("--pw", pw + "px");
+    /* the ribbon hangs into the gap under the book, and stops before it reaches the buttons */
+    const gap = (H - pw * 1.38) / 2;
+    book.style.setProperty("--rib", Math.round(Math.min(pw * 0.2, pw * 0.02 + gap + 4)) + "px");
     book.classList.toggle("is-single", single);
     if (was !== single && state.open) {
       state.at = single ? Math.max(1, state.at | 1) : state.at & ~1;

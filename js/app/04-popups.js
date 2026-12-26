@@ -3,6 +3,41 @@
    POP-UP SHEETS
    ===================================================================== */
 const modal = $("#modal");
+/* ---------- the browser's Back button closes pop-ups ----------
+   Each open pop-up (the file, then the character sheet over it) is one step in the browser's
+   history, so Back closes the top one instead of changing the tab underneath. Pop-ups closed any
+   other way hand their step back. history.state.sheet is how many pop-ups that step has open. */
+const SheetBack = (() => {
+  const isUp = (m) => m.classList.contains("on") && !m.classList.contains("out");
+  const open = () => (isUp(modal) ? (isUp(csModal) ? 2 : 1) : 0);
+  const step = () => (history.state && history.state.sheet) || 0;
+  let t = 0;
+  function settle() {
+    const want = open();
+    if (want < step()) history.go(want - step());
+    while (want > step()) {
+      /* keep the page where it is when a step is handed back */
+      history.scrollRestoration = "manual";
+      history.pushState({ sheet: step() + 1 }, "");
+    }
+  }
+  /* a page reloaded with a pop-up open starts with none */
+  if (step()) history.replaceState(null, "");
+  addEventListener("popstate", () => {
+    const now = step();
+    if (now < open()) {
+      if (now) closeCS();
+      else closeSheet();
+    } else if (now > open()) sync(); /* a step whose pop-up is long closed: pass over it */
+    if (!now) history.scrollRestoration = "auto";
+  });
+  /* waits a moment, so closing one file and opening the next counts as no change */
+  function sync() {
+    clearTimeout(t);
+    t = setTimeout(settle, 0);
+  }
+  return { sync };
+})();
 let lastFocus = null,
   stampTimer = null,
   closeT = 0;
@@ -87,6 +122,7 @@ function openSheet({ tab, photo, kicker, name, epi, body, stamp, fx }) {
   </div>`;
   modal.classList.add("on");
   modal.setAttribute("aria-hidden", "false");
+  SheetBack.sync();
   document.documentElement.style.overflow = "hidden";
   Sound.open();
   fxSounds(kind);
@@ -122,6 +158,7 @@ function closeSheet() {
     }
   }
   document.documentElement.style.overflow = "";
+  SheetBack.sync();
   Sound.close();
   if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
 }
@@ -432,6 +469,7 @@ function openCS(id) {
   csModal.classList.remove("out");
   csModal.classList.add("on");
   csModal.setAttribute("aria-hidden", "false");
+  SheetBack.sync();
   modal.classList.add("behind");
   $(".sheet", modal)?.setAttribute("aria-hidden", "true");
   Sound.slash();
@@ -455,6 +493,7 @@ function closeCS(instant) {
     csTimer = setTimeout(done, 420);
     Sound.close();
   }
+  SheetBack.sync();
   if (!instant && csFrom && document.contains(csFrom)) csFrom.focus({ preventScroll: true });
 }
 csModal.addEventListener("click", (e) => {

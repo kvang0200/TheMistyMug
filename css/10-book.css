@@ -285,7 +285,7 @@
   top: calc(var(--ph) - var(--pw) * 0.02);
   z-index: 1;
   width: calc(var(--pw) * 0.05);
-  height: calc(var(--pw) * 0.2);
+  height: var(--rib, calc(var(--pw) * 0.2)); /* set in 09-book.js to stop above the buttons */
   background: linear-gradient(90deg, #7e0c12, var(--a) 45%, #8e0e15);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
   opacity: 0;
