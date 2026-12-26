@@ -47,15 +47,21 @@
     return h ? h.dataset.camp : null;
   };
 
-  /* the title fades once the campfire is mostly in view */
+  /* the words fade with the scroll: --go runs from 0 at the top of the page to 1 about
+     halfway down to the party, and css/11-camp.css fades each line over its own part of that */
   const party = $("#party");
-  const place = () =>
-    camp.classList.toggle("at-fire", party.getBoundingClientRect().top < innerHeight * 0.45);
+  const place = () => {
+    const top = camp.getBoundingClientRect().top,
+      way = party.getBoundingClientRect().top - top;
+    if (way <= 0) return; /* another tab is open */
+    const go = Math.min(1, Math.max(0, -top / (way * 0.52)));
+    camp.style.setProperty("--go", go.toFixed(3));
+    camp.classList.toggle("at-fire", go === 1);
+  };
   addEventListener("scroll", place, { passive: true });
-  addEventListener("resize", () => {
-    light(null);
-    place();
-  });
+  addEventListener("resize", () => light(null));
+  /* also runs when the window changes size and when Home is opened again from another tab */
+  new ResizeObserver(place).observe(camp);
 
   addEventListener("pointerdown", (e) => (touch = e.pointerType === "touch"), true);
   camp.addEventListener("pointerover", (e) => {

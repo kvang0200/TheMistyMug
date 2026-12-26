@@ -276,6 +276,7 @@ function show(v, fx = true, after) {
     current = v;
     VIEWS.forEach((k) => $("#v-" + k).classList.toggle("on", k === v));
     $("#hdr").classList.toggle("on-art", v === "home");
+    $("#foot").hidden = v === "home"; /* Home ends at the campfire */
     $$("#nav a").forEach((a) =>
       a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + v)
     );
