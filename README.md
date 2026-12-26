@@ -24,7 +24,8 @@ unmet NPCs, or quests the party hasn't started.
 
 - **Tabs:** Home, Sessions, NPCs, Locations (interactive map + list), Quests.
 - **Home** is one tall painting (`img/campfire-*.webp`). The first screen is only the night sky, with the title and a
-  link to the latest session; scrolling down reaches the party around the campfire. Hovering someone lights them and
+  link to the latest session; scrolling down fades the words out line by line and reaches the party around the campfire,
+  where the page ends (the footer shows on every other tab). Hovering someone lights them and
   shows their name, species, class and level (Lancelot shows only his name); clicking opens their file. On touch screens the first tap
   shows the label and the second opens the file. Upright screens show the sky and the campfire as two crops that
   fade into each other, so everyone fits. Names, classes and levels come from `data.js`. The outlines and lit

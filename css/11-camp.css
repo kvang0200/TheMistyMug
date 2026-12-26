@@ -255,6 +255,8 @@
   width: 100%;
 }
 .camp-name {
+  --from: 0.3;
+  --to: 1;
   margin: 0;
   font-family: var(--serif);
   font-weight: 500;
@@ -264,24 +266,29 @@
   white-space: nowrap;
 }
 .camp-line {
+  --from: 0.2;
+  --to: 0.75;
   margin: calc(14 * var(--u)) 0 0;
   font-family: var(--serif);
   font-size: calc(30 * var(--u));
   line-height: 1.2;
 }
-/* once you reach the fire, the words on the sky step aside */
-.camp-title,
+/* scrolling down fades the words out line by line, from the bottom up; scrolling back brings them
+   in again. --go (0 to 1) is set in js/app/10-camp.js; each line fades from --from to --to. */
+.camp-name,
+.camp-line,
+.camp-last,
 .camp-down {
-  transition:
-    opacity 0.4s ease,
-    visibility 0.4s;
+  opacity: clamp(0, (var(--to) - var(--go, 0)) / (var(--to) - var(--from)), 1);
 }
+/* fully faded: nothing invisible left to click */
 .camp.at-fire .camp-title,
 .camp.at-fire .camp-down {
-  opacity: 0;
   visibility: hidden;
 }
 .camp-last {
+  --from: 0.1;
+  --to: 0.6;
   display: inline-flex;
   align-items: center;
   gap: calc(14 * var(--u));
@@ -306,6 +313,8 @@
   translate: calc(5 * var(--u)) 0;
 }
 .camp-down {
+  --from: 0;
+  --to: 0.35;
   position: absolute;
   left: calc(50% - 60 * var(--u));
   width: calc(120 * var(--u));
