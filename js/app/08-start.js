@@ -42,13 +42,17 @@ const INDEX = [
     txt: [c.n, c.p].join(" "),
     go: () => jumpTo("tarokka"),
   })),
-  ...D.sessions.map((s) => ({
-    k: "Session " + s.n,
-    t: s.t,
-    d: plain(s.s).slice(0, 80) + "…",
-    txt: [s.t, plain(s.s)].join(" "),
-    go: () => gotoSession(s.n),
-  })),
+  ...D.sessions.map((s) => {
+    /* only the latest session is redacted on the page; the blacked-out words can't be searched either */
+    const text = s === latest ? masked(s.s) : plain(s.s);
+    return {
+      k: "Session " + s.n,
+      t: s.t,
+      d: text.slice(0, 80).replace(/\[\w*$/, "[redacted]") + "…",
+      txt: [s.t, text.replaceAll("[redacted]", "")].join(" "),
+      go: () => gotoSession(s.n),
+    };
+  }),
 ];
 const q = $("#q"),
   res = $("#results"),
